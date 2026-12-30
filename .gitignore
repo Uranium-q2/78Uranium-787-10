@@ -1,0 +1,29 @@
+# built output (node gra/buduj.mjs, python narzedzia/paczka.py)
+gra/paczka/
+flightsim.to/*.zip
+node_modules/
+__pycache__/
+
+# geometry measured directly from the simulator: not ours to share
+model/**/szyba.json
+dokumentacja/niesprawne-przyciski.txt
+
+# Blender files and renders (they store local paths)
+*.blend
+*.blend1
+model/**/*.png
+model/*.png
+podglad/
+
+# private notes and separate projects
+KONTYNUACJA.md
+narzedzia/prywatne.txt
+.claude/
+projekt/
+gra/malowanie/
+dokumentacja/zrodla-*/
+flightsim.to/JAK_WRZUCIC.txt
+flightsim.to/podglad_malowania.png
+*KLAPY PROBNE.bat
+gra/buduj_klapy.mjs
+testy/klapy.test.js

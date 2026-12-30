@@ -1,0 +1,19 @@
+Podpisy do zdjec / Captions
+
+01_efb-tablet-home.jpg
+Tablet: one home screen for the whole flight
+
+02_built-in-efb-main-menu.jpg
+Built-in EFB: working main menu with real bezel keys
+
+03_overhead.jpg
+Overhead: more working controls
+
+04_fuel-jettison.jpg
+Fuel jettison: visible plume, stops at your FUEL TO REMAIN
+
+05_engines.jpg
+New engine textures
+
+06_wheels-chocks.jpg
+New tyre textures and wheel chocks

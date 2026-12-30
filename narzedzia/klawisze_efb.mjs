@@ -1,0 +1,8 @@
+/* Pomiar polozenia klawiszy na ramce wbudowanego EFB w dzialajacej grze (VFS Projector). Zapisuje tylko srodki i osie, bez geometrii gry. */
+import fs from 'node:fs'; const [, , A, CEL] = process.argv, P = A + '/part_interior_cockpit/model/cockpit_lod01', j = JSON.parse(fs.readFileSync(P + '.gltf', 'utf8'));
+const par = {}; j.nodes.forEach((n, i) => (n.children || []).forEach(c => par[c] = i));
+const mul = (a, b) => { const o = []; for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
+const loc = n => { if (n.matrix) return n.matrix; const [x, y, z, w] = n.rotation || [0, 0, 0, 1], [a, b, c] = n.scale || [1, 1, 1], t = n.translation || [0, 0, 0]; return [(1 - 2 * (y * y + z * z)) * a, 2 * (x * y + z * w) * a, 2 * (x * z - y * w) * a, 0, 2 * (x * y - z * w) * b, (1 - 2 * (x * x + z * z)) * b, 2 * (y * z + x * w) * b, 0, 2 * (x * z + y * w) * c, 2 * (y * z - x * w) * c, (1 - 2 * (x * x + y * y)) * c, 0, t[0], t[1], t[2], 1]; };
+const w = i => par[i] === undefined ? loc(j.nodes[i]) : mul(w(par[i]), loc(j.nodes[i])), o = {};
+j.nodes.forEach((n, i) => { if (!/touchpad_(plt|coplt)/i.test(n.name || '')) return; const M = w(i), a = n.mesh !== undefined && j.accessors[j.meshes[n.mesh].primitives[0].attributes.POSITION]; o[n.name] = { M: M.map(x => +x.toFixed(5)), min: a && a.min, max: a && a.max }; });
+fs.writeFileSync(CEL, JSON.stringify(o, null, 1)); for (const k in o) console.log(k, o[k].M.slice(12, 15).join(), (o[k].min || []).map(x => x.toFixed(4)).join(), (o[k].max || []).map(x => x.toFixed(4)).join());

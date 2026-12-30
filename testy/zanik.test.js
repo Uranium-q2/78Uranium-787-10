@@ -1,0 +1,8 @@
+/* Zasilanie ekranow z RAT i baterii. node testy/zanik.test.js */
+const fs = require('fs'), path = require('path'), assert = require('assert'), kod = fs.readFileSync(path.join(__dirname, '../gra/zanik.js'), 'utf8');
+function ekran(tag, url) { const V = {}, T = [], div = [], e = { tagName: tag, style: {}, prad: 0, getAttribute: n => n === 'Url' ? url : null, appendChild: d => div.push(d), isElectricityAvailable() { return this.prad; } }, w = { SimVar: { GetSimVarValue: n => V[n] || 0 } };
+  new Function('window', 'document', 'setInterval', 'setTimeout', kod)(w, { querySelector: () => e, createElement: () => ({ style: {} }) }, f => T.push(f), () => {}); return { V, e, w, div, tik: () => T.forEach(f => f()) }; }
+for (const [t, u] of [['WTB78X-PFD', 'Pfd787.html'], ['WTB78X-MFD', 'Mfd787.html?Index=1'], ['WTB78X-MFD', 'Mfd787.html?Index=3']]) { const x = ekran(t, u); x.tik(); assert(!x.e.isElectricityAvailable()); x.V['L:MOD787_ZASILA'] = x.V['L:MOD787_AWPRAD'] = 1; x.tik(); assert(x.e.isElectricityAvailable(), u + ' na RAT'); assert(!x.w.ZGASL787); x.V['L:MOD787_ZASILA'] = 0; x.tik(); assert(!x.e.isElectricityAvailable()); x.e.prad = 1; assert(x.e.isElectricityAvailable(), 'zwykly prad'); }
+{ const x = ekran('WTB78X-PFD', 'Pfd787P.html?Index=2'); x.V['L:MOD787_ZASILA'] = 1; x.tik(); assert(x.w.ZGASL787, 'bateria na ziemi: prawy ciemny'); x.V['L:MOD787_ZASILA'] = 0; x.tik(); assert(!x.w.ZGASL787, 'prad wrocil'); }
+for (const [t, u] of [['WTB78X-PFD', 'Pfd787P.html?Index=2'], ['WTB78X-MFD', 'Mfd787.html?Index=2']]) { const x = ekran(t, u); x.V['L:MOD787_ZASILA'] = x.V['L:MOD787_AWPRAD'] = 1; x.tik(); assert(!x.e.isElectricityAvailable() && x.w.ZGASL787 && x.div[0].style.display === 'block', u + ' ciemny'); }
+console.log('zanik: wszystko ok');

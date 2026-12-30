@@ -1,0 +1,10 @@
+/* Polozenia WSZYSTKICH klikalnych czesci kokpitu naraz (gra wlaczona z 787-10, Tools > Virtual File System > Start) -> model/gra24/kokpit_miejsca.json. Tylko macierze i wymiary, bez siatek. node narzedzia/miejsca_inop.mjs [cockpit_lod01.gltf] */
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const g = process.argv[2] || path.join(process.env.APPDATA, 'Microsoft Flight Simulator 2024/VFSProjection/SimObjects/Airplanes/asobo_b787/attachments/asobo/part_interior_cockpit/model/cockpit_lod01.gltf');
+if (!fs.existsSync(g)) { console.log('Brak pliku. Wlacz gre z 787-10 i kliknij Start w Tools > Virtual File System.'); process.exit(1); }
+const j = JSON.parse(fs.readFileSync(g, 'utf8')), par = {}, o = {}; j.nodes.forEach((n, i) => (n.children || []).forEach(c => par[c] = i));
+const mul = (a, b) => { const r = []; for (let c = 0; c < 4; c++) for (let w = 0; w < 4; w++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + w] * b[c * 4 + k]; r[c * 4 + w] = s; } return r; };
+const loc = n => { if (n.matrix) return n.matrix; const [x, y, z, w] = n.rotation || [0, 0, 0, 1], [a, b, c] = n.scale || [1, 1, 1], t = n.translation || [0, 0, 0]; return [(1 - 2 * (y * y + z * z)) * a, 2 * (x * y + z * w) * a, 2 * (x * z - y * w) * a, 0, 2 * (x * y - z * w) * b, (1 - 2 * (x * x + z * z)) * b, 2 * (y * z + x * w) * b, 0, 2 * (x * z + y * w) * c, 2 * (y * z - x * w) * c, (1 - 2 * (x * x + y * y)) * c, 0, ...t, 1]; };
+const w = i => par[i] === undefined ? loc(j.nodes[i]) : mul(w(par[i]), loc(j.nodes[i]));
+j.nodes.forEach((n, i) => { if (n.mesh === undefined || !/btn|push|knob|switch|lever|cover|lock|guard|yoke/i.test(n.name)) return; const a = j.accessors[j.meshes[n.mesh].primitives[0].attributes.POSITION]; o[n.name] = { M: w(i).map(x => +x.toFixed(6)), min: a.min.map(x => +x.toFixed(5)), max: a.max.map(x => +x.toFixed(5)) }; });
+fs.writeFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../model/gra24/kokpit_miejsca.json'), JSON.stringify(o)); console.log('czesci', Object.keys(o).length);

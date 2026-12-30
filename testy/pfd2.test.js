@@ -1,0 +1,12 @@
+const fs = require('fs'), path = require('path'), assert = require('assert'), vm = require('vm');
+const kod = fs.readFileSync(path.join(__dirname, '..', 'gra', 'pfd2.js'), 'utf8'), wyw = [], nad = [], zd = []; let id = null;
+const el = { onInteractionEvent: a => zd.push(a[0]) }, w = { Coherent: { call: (...a) => { wyw.push(a); return Promise.resolve(1); } }, RegisterGenericDataListener: () => ({ send: (k, p) => nad.push([k, p]) }), SetStoredData: () => 1, SimVar: {}, document: { querySelector: () => el }, setTimeout, Promise };
+w.ustawId = n => { id = n; }; w.SimVar.SetSimVarValue = (n, u, v) => w.Coherent.call('setValueReg_Number', n, v); w.window = w; vm.createContext(w); /* jak w grze: klasa globalna, ale nie pole okna */ vm.runInContext('class BaseInstrument { setInstrumentIdentifier(n) { ustawId(n); } }', w); assert.strictEqual(w.BaseInstrument, undefined); vm.runInContext(kod, w); w.PFD2787.po();
+w.SimVar.SetSimVarValue('L:WT_BOEING_MINIMUMS_MODE', 'number', 1); w.Coherent.call('TRIGGER_KEY_EVENT', 'X'); w.Coherent.call('setGameVar_Number', 'X'); assert.strictEqual(wyw.length, 0, 'zapisy do gry zatrzymane');
+w.SimVar.SetSimVarValue('L:MOD787_KURSOR', 'number', 6); w.Coherent.call('GET_METAR_BY_IDENT', 'EPWA'); assert.deepStrictEqual(wyw.map(a => a[0]), ['setValueReg_Number', 'GET_METAR_BY_IDENT']); assert.strictEqual(w.SetStoredData('a', 'b'), null);
+const s = w.RegisterGenericDataListener(), P = (...t) => ({ busId: 1, packagedId: 2, data: t.map(x => typeof x === 'string' ? { topic: x, data: 0 } : x) });
+s.send('wt.eb.evt', P('sound_server_play', 'aural_alert_activate', 'minimums_alert', 'performancePlanRequestSyncResponse', 'fplsync_fplResponse')); assert.strictEqual(nad.length, 0, 'alarmy zatrzymane');
+s.send('wt.eb.evt', P('event_bus', 'sound_server_play', 'fplsync_fplRequest', 'performancePlanRequestSync-x', 'usersetting_init_cross_minimumsMode', { topic: 'fac', data: { type: 'DumpRequest' } }, { topic: 'fac', data: { type: 'Add' } }));
+assert.deepStrictEqual(Array.from(nad[0][1].data, d => d.topic), ['event_bus', 'fplsync_fplRequest', 'performancePlanRequestSync-x', 'usersetting_init_cross_minimumsMode', 'fac']); s.send('inny', 5); assert.deepStrictEqual(nad[1], ['inny', 5]);
+['AS01B_PFD_Mins_INC', 'AS01B_PFD_BTN_Clock', 'AP_BARO_Up', 'AS01B_MFD_2_X'].forEach(n => el.onInteractionEvent([n])); assert.deepStrictEqual(zd, ['AS01B_PFD_BTN_Clock', 'AS01B_MFD_2_X']);
+vm.runInContext("new BaseInstrument().setInstrumentIdentifier('WTB78x_PFD_2')", w); assert.strictEqual(id, 'WTB78x_PFD'); console.log('pfd2: wszystko ok');

@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Udawany tablet MSFS</title><style>body{margin:0;background:#333}#os{position:absolute;left:0;top:0;width:100vw;height:100vh}</style><div id="os"></div>
+<script>
+/* atrapa tabletu gry: tylko do testow, nie trafia do paczki */
+window.G={'PLANE LATITUDE':52.17,'PLANE LONGITUDE':20.97,'PLANE HEADING DEGREES TRUE':290,'GROUND VELOCITY':0,'SIM ON GROUND':1,'BRAKE PARKING POSITION':1,'GROUND ALTITUDE':361,'INDICATED ALTITUDE':361,'FUEL TOTAL QUANTITY WEIGHT':130000,'TOTAL WEIGHT':500000,'AMBIENT TEMPERATURE':8,'SEA LEVEL PRESSURE':1009,'AMBIENT WIND DIRECTION':286,'AMBIENT WIND VELOCITY':14,'MAGVAR':6,'E:ZULU TIME':36000,'E:ZULU YEAR':2026,'E:ZULU MONTH OF YEAR':12,'E:ZULU DAY OF MONTH':28};
+window.SimVar={GetSimVarValue:function(n){return G[n]}};window.MAG={};window.GetStoredData=function(k){return MAG[k]||''};window.SetStoredData=function(k,v){MAG[k]=v};
+window.msfssdk={Subject:{create:function(v){return{get:function(){return v}}}},DisplayComponent:class{constructor(p){this.props=p}destroy(){}},FSComponent:{createRef:function(){return{instance:null}},buildComponent:function(t,p){return{t:t,p:p||{},k:[].slice.call(arguments,2)}}}};
+function stworz(v,do_){if(typeof v==='string'){do_.appendChild(document.createTextNode(v));return}if(typeof v.t==='string'){var e=document.createElement(v.t);if(v.p.class)e.className=v.p.class;if(v.p.ref)v.p.ref.instance=e;do_.appendChild(e);v.k.forEach(function(x){stworz(x,e)});return}var c=new v.t(v.p);stworz(c.render(),do_);c.onAfterRender&&c.onAfterRender();return c}
+var proby=0;window.EFB_API={use:async function(){}};EFB_API.use=function(K){if(proby++<3)throw Error('Bus has not been initialized yet.');var a=new K();a._install({bus:{}}).then(function(){window.APL=a;otworz()})};
+function otworz(){window.WID=stworz(APL.render(),document.getElementById('os'))}function zamknij(){WID.destroy();document.getElementById('os').innerHTML=''}
+</script><script src="paczka/mod787-efb-tablet/html_ui/efb_ui/efb_apps/tablet787/tablet787.js"></script>

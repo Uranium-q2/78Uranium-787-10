@@ -1,0 +1,12 @@
+/* Kazdy nasz model z tekstura ma ja podawac tak, jak dzialajace dodatki (PMDG 737, A350, 747): nazwa z koncowka .PNG.KTX2 i rozszerzenie MSFT_texture_dds. Bez tego gra pokazuje gole biale platy (pozar, 0.9.37-0.9.47). node testy/tekstury.test.js */
+const fs = require('fs'), path = require('path'), assert = require('assert'); const K = path.join(__dirname, '../gra/paczka/mod787-efb-tablet/SimAttachments/Instruments'); let ile = 0;
+for (const d of fs.readdirSync(K)) { const m = path.join(K, d, 'model'); if (!fs.existsSync(m)) continue; for (const f of fs.readdirSync(m).filter(q => q.endsWith('.gltf'))) { const j = JSON.parse(fs.readFileSync(path.join(m, f))); if (!j.images) continue; ile++;
+  assert(j.extensionsUsed.includes('MSFT_texture_dds'), d); const pliki = fs.readdirSync(path.join(K, d, 'texture')).map(q => q.toLowerCase());
+  for (const t of j.textures) { const n = j.images[t.extensions.MSFT_texture_dds.source]; assert(/\.PNG\.KTX2$/.test(n.uri) && n.extras === 'ASOBO_image_converted_meta', d + ' ' + n.uri); assert(pliki.includes(n.uri.toLowerCase()) && pliki.includes(n.uri.toLowerCase() + '.json'), d + ': brak pliku ' + n.uri); }
+  for (const q of j.materials) for (const t of [q.emissiveTexture, q.occlusionTexture, q.normalTexture, q.pbrMetallicRoughness.baseColorTexture, q.pbrMetallicRoughness.metallicRoughnessTexture]) if (t) assert(j.textures[t.index], d + ' ' + q.name); } }
+/* czesci widoczne z zewnatrz musza wisiec na liscie Function_Exterior, nie na liscie wnetrza (smuga paliwa do 0.9.48) */
+{ const L = q => fs.readFileSync(path.join(K, '../../SimObjects/Airplanes/Asobo_B787/attachments/asobo', q, 'config/attached_objects.cfg'), 'utf8'), z = L('Function_Exterior'), w = L('Function_Interior'); for (const n of ['Gpu', 'Rat', 'Ptaki', 'Kliny', 'Ogien', 'Zrzut']) assert(z.includes('Mod787_' + n + '"') && !w.includes('Mod787_' + n + '"'), n);
+  for (const c of [z, w]) [...c.matchAll(/SIM_ATTACHMENT\.(\d+)/g)].forEach((m, i) => assert.strictEqual(+m[1], i, 'numeracja')); }
+/* IND LTS, ALTN GEAR, dwa F/D, dwa STAB i dwa OUTFLOW: ten sam metal co przelaczniki gry */
+{ const p = fs.readdirSync(K).filter(d => { const g = path.join(K, d, 'model/Dzwignia787.gltf'); return fs.existsSync(g) && fs.readFileSync(g, 'utf8').includes('MOD787_PRZEL_COMP'); }); assert.strictEqual(p.length, 8, 'przelacznikow z tekstura ' + p.length); }
+assert(ile >= 12, 'modeli z tekstura ' + ile); console.log('tekstury: wszystko ok, modeli ' + ile);
