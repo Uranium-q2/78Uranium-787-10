@@ -15,7 +15,7 @@ The full list is in [OPIS_NA_STRONE.md](flightsim.to/OPIS_NA_STRONE.md).
 
 ## Install
 
-Most people should use the ready ZIP from flightsim.to. To build it yourself you need [Node.js](https://nodejs.org) (made with version 26). No npm packages are needed.
+-flightsim.to-soon-. To build it yourself you need [Node.js](https://nodejs.org) (made with version 26). No npm packages are needed.
 
 ```
 node gra/buduj.mjs
