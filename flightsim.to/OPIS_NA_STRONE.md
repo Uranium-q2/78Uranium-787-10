@@ -28,6 +28,10 @@
 - Ground power unit and wheel chocks
 - Optional GSX support for doors, fuel and loading
 
+**Exterior**
+- New 8K engine textures: black fan blades with metal leading edges, sharp spinner spiral, heat-tinted exhaust cone
+- New tyre and wheel well textures
+
 **Coming soon:** failures you can arm yourself or leave to chance.
 
 **Install:** close the sim and copy `mod787-efb-tablet` into your Community folder.
@@ -64,6 +68,10 @@ Found a bug? Write what you did and add a screenshot.
 - Klikane firanki i drzwi
 - Agregat i kliny pod koła
 - Opcjonalna współpraca z GSX: drzwi, paliwo i załadunek
+
+**Wygląd z zewnątrz**
+- Nowe tekstury silników 8K: czarne łopaty z metalową krawędzią, ostra spirala na stożku, stożek wylotu przebarwiony od temperatury
+- Nowe tekstury opon i wnęk podwozia
 
 **Coming soon:** awarie włączane ręcznie albo losowe.
 

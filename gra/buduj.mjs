@@ -5,12 +5,12 @@ import { ogienCzesci, ogienXml, TEKST_OGIEN } from './ogien.mjs';
 import { gpuCzesci, gpuXml, TEKST_GPU } from './gpu.mjs';
 import { kabelCzesci } from './kabel.mjs';
 import { ptakiCzesci, ptakiRuch, ptakiXml } from './ptaki.mjs';
-import { TEKST_RAT, ratCzesci, ratRuch, ratXml, ratLicznik } from './rat.mjs';
+import { TEKST_RAT, TEKST_RATWN, ratCzesci, ratRuch, ratXml, ratLicznik } from './rat.mjs';
 import { chowanie, chowanieFiranek } from './chowanie.mjs';
 import { FIRANKI, EKRAN_KAP, kabinaCzesci, kabinaRuch, kabinaXml, klinyCzesci, klinyXml, swiatlaCfg, swiatlaFx } from './kabina_wnetrze.mjs';
 import { wbudowany } from './buduj_wbudowany.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-const TU = path.dirname(fileURLToPath(import.meta.url)), EFB = path.join(TU, '..', 'efb'), WERSJA = '0.9.69', PAK = 'mod787-efb-tablet', CEL = path.join(TU, 'paczka', PAK);
+const TU = path.dirname(fileURLToPath(import.meta.url)), EFB = path.join(TU, '..', 'efb'), WERSJA = '0.9.70', PAK = 'mod787-efb-tablet', CEL = path.join(TU, 'paczka', PAK);
 const czyt = p => fs.readFileSync(p, 'utf8');
 
 /* CSS: wszystko pod .k787, bez zmiennych (osobne reguly na noc i dzien) */
@@ -224,7 +224,7 @@ for (const { nr } of DZWIGNIE) { const c = dodatki(new URL('../model/gra24/syste
   /* Do 0.9.10 GPU i RAT wisialy na liscie Part_Exterior_Airframe, ale kadlub nie jest w grze doczepiana czescia (nie ma go na zadnej liscie), wiec nikt jej nie czytal. Teraz nasza kopia listy Function_Exterior: siedem pozycji gry i nasze. Smuga paliwa (Zrzut) do 0.9.48 wisiala na liscie wnetrza i z zewnatrz jej nie bylo (uzytkownik, 2026-12-30). */
   const zew = [['Covers', 'Storage'], ['Tail'], ['Wing_Left'], ['Wing_Right'], ['Landing_Gear_Left', '', 1], ['Landing_Gear_Right', '', 1], ['Landing_Gear_Nose']];
   pisz('SimObjects/Airplanes/Asobo_B787/attachments/asobo/Function_Exterior/config/attached_objects.cfg', crlf(zew.map(([n, al, hips], i) => `[SIM_ATTACHMENT.${i}]\nattachment_root = "${B}Part_Exterior_${n}"\nattachment_file = "model\\${n}.xml"\nattach_to_model = "exterior"\nattach_to_model_minsize = 0\n${hips ? 'attach_to_node = "HIPS"\n' : ''}alias = "${al || n}"\n`).join('\n') + ['Gpu', 'Rat', 'Ptaki', 'Kliny', 'Ogien', 'Zrzut'].map((n, i) => `\n[SIM_ATTACHMENT.${zew.length + i}]\nattachment_root = "SimAttachments\\Instruments\\Mod787_${n}"\nattachment_file = "model\\${n}787.xml"\nattach_to_model = "exterior"\nattach_to_model_minsize = 0\nalways_execute_model_behavior = 1\nalias = "mod787_${n.toLowerCase()}"\n`).join(''))); }
-{ const c = ratCzesci(), D = modelDoGry(null, '', c, 'Rat787.bin', ratRuch(), { nazwa: 'mod787_rat', maty: TEKST_RAT }), k = 'SimAttachments/Instruments/Mod787_Rat/model/'; pisz(k + 'Rat787.gltf', JSON.stringify(D.gltf)); pisz(k + 'Rat787.bin', D.bin); pisz(k + 'Rat787.xml', crlf(ratXml(c))); }
+{ const c = ratCzesci(), D = modelDoGry(null, '', c, 'Rat787.bin', ratRuch(), { nazwa: 'mod787_rat', maty: TEKST_RAT, druga: { nazwa: 'mod787_ratwn', maty: TEKST_RATWN } }), k = 'SimAttachments/Instruments/Mod787_Rat/model/'; pisz(k + 'Rat787.gltf', JSON.stringify(D.gltf)); pisz(k + 'Rat787.bin', D.bin); pisz(k + 'Rat787.xml', crlf(ratXml(c))); }
 { const c = klinyCzesci(), D = modelDoGry(null, '', c, 'Kliny787.bin'), k = 'SimAttachments/Instruments/Mod787_Kliny/model/'; pisz(k + 'Kliny787.gltf', JSON.stringify(D.gltf)); pisz(k + 'Kliny787.bin', D.bin); pisz(k + 'Kliny787.xml', crlf(klinyXml(c))); }
 { const c = ptakiCzesci(), D = modelDoGry(null, '', c, 'Ptaki787.bin', ptakiRuch()), k = 'SimAttachments/Instruments/Mod787_Ptaki/model/'; pisz(k + 'Ptaki787.gltf', JSON.stringify(D.gltf)); pisz(k + 'Ptaki787.bin', D.bin); pisz(k + 'Ptaki787.xml', crlf(ptakiXml(c))); }
 { const c = ogienCzesci(), D = modelDoGry(null, '', c, 'Ogien787.bin', null, { nazwa: 'mod787_ogien', maty: TEKST_OGIEN }), k = 'SimAttachments/Instruments/Mod787_Ogien/model/'; pisz(k + 'Ogien787.gltf', JSON.stringify(D.gltf)); pisz(k + 'Ogien787.bin', D.bin); pisz(k + 'Ogien787.xml', crlf(ogienXml())); }

@@ -1,6 +1,7 @@
 """Zapis wlasnych tekstur do KTX2 tak, jak czyta je MSFS 2024 (uklad naglowka z gotowych dodatkow, bez fspackagetool).
 zapisz(plik, obraz, rodzaj): rodzaj = albd (BC7), comp (BC1; R cien, G szorstkosc, B metal), norm (BC5 SNORM; R, G = x, y, zielony w dol)."""
 import struct, time, json, os, numpy as np
+from concurrent.futures import ThreadPoolExecutor
 W4 = np.array([0, 4, 9, 13, 17, 21, 26, 30, 34, 38, 43, 47, 51, 55, 60, 64])
 def _bloki(a):  # H,W,C -> N,16,C
     h, w, c = a.shape; H, W = -(-h // 4) * 4, -(-w // 4) * 4
@@ -46,16 +47,20 @@ def bc5s(a):  # a: 0..255, 127.5 = zero
         for i in range(16): w |= ix[:, i] << np.uint64(16 + 3 * i)
         o.append(w)
     return np.stack(o, 1).astype('<u8').tobytes()
-def _pol(a): h, w = a.shape[:2]; a = a[:h // 2 * 2 or 1, :w // 2 * 2 or 1]; a = (a[0::2] + a[1::2]) / 2 if h > 1 else a; return (a[:, 0::2] + a[:, 1::2]) / 2 if w > 1 else a
+def _pol(a):
+    if len(a) > 2048: return np.concatenate([_pol(a[i:i + 1024].astype(np.float32)) for i in range(0, len(a), 1024)])  # pasami: 8192 x 8192 ma sie zmiescic w pamieci
+    h, w = a.shape[:2]; a = a[:h // 2 * 2 or 1, :w // 2 * 2 or 1]; a = (a[0::2] + a[1::2]) / 2 if h > 1 else a; return (a[:, 0::2] + a[:, 1::2]) / 2 if w > 1 else a
 R = {'albd': (145, bc7, 16, '2c00000000000000020028008601010003030000100000000000000000007f000000000000000000ffffffff', 'BILINEAR COMPRESSION MIPMAP PLATFORM_FORMAT QUALITY_HIGH', ['QUALITY_HIGH']),
      'comp': (133, bc1, 8, '2c00000000000000020028008001010003030000080000000000000000003f010000000000000000ffffffff', 'BILINEAR COMPRESSION MIPMAP PLATFORM_FORMAT NO_GAMMA_CORRECTION METAL_ROUGH_AO_DATA', ['NO_GAMMA_CORRECTION', 'METAL_ROUGH_AO_DATA']),
      'norm': (142, bc5s, 16, '3c00000000000000020038008401010003030000100000000000000000003f400000000000000080ffffff7f40003f410000000000000080ffffff7f', 'BILINEAR COMPRESSION MIPMAP PLATFORM_FORMAT TANGENT_DXT5N NO_GAMMA_CORRECTION', ['TANGENT_DXT5N', 'NO_GAMMA_CORRECTION'])}
 def zapisz(p, a, rodzaj):
-    vk, f, bb, dfd, fl, js = R[rodzaj]; a = np.asarray(a, np.float32); h, w = a.shape[:2]; assert h % 4 == 0 and w % 4 == 0
-    if rodzaj == 'albd' and a.shape[2] == 3: a = np.dstack([a, np.full((h, w), 255, np.float32)])
+    vk, f, bb, dfd, fl, js = R[rodzaj]; a = np.asarray(a); h, w = a.shape[:2]; assert h % 4 == 0 and w % 4 == 0
+    def _pas(q): q = np.clip(q.astype(np.float32), 0, 255); return f(np.dstack([q, np.full(q.shape[:2], 255, np.float32)]) if rodzaj == 'albd' and q.shape[2] == 3 else q)
+    def _calosc(q):
+        with ThreadPoolExecutor(5) as e: return b''.join(e.map(_pas, [q[i:i + 256] for i in range(0, len(q), 256)]))
     P = []; m = a
     while True:
-        P.append(f(np.clip(m, 0, 255)));
+        P.append(_calosc(m))
         if m.shape[0] == m.shape[1] == 1: break
         m = _pol(m)
     def kv(k, v): d = k + b'\0' + v; return struct.pack('<I', len(d)) + d + b'\0' * (-len(d) % 4)

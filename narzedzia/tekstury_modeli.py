@@ -1,4 +1,4 @@
-"""Wlasne tekstury naszego agregatu (GPU) i RAT: python narzedzia/tekstury_modeli.py <gpu.json> [folder PNG]; same przelaczniki: python narzedzia/tekstury_modeli.py przel [folder PNG].
+"""Wlasne tekstury naszego agregatu (GPU) i RAT: python narzedzia/tekstury_modeli.py <gpu.json> [folder PNG]; same przelaczniki: python narzedzia/tekstury_modeli.py przel [folder PNG]; wneka i klapa RAT: python narzedzia/tekstury_modeli.py ratwn <obraz wneki> [folder PNG].
 Tekstura jest mnoznikiem barwy materialu (bialy = czysty lakier). Brud wynika z ksztaltu modelu: osadza sie w zaglebieniach i splywa w dol, krawedzie sa przetarte."""
 import sys, os, json, numpy as np
 from PIL import Image
@@ -8,6 +8,7 @@ def gf(a, o, mode=None):  # rozmycie Gaussa przez FFT
     oy, ox = (o, o) if np.isscalar(o) else o; h, w = a.shape; fy = np.exp(-2 * (np.pi * oy * np.fft.fftfreq(h)) ** 2).astype(f4)[:, None]; fx = np.exp(-2 * (np.pi * ox * np.fft.rfftfreq(w)) ** 2).astype(f4)[None]
     return np.fft.irfft2(np.fft.rfft2(a.astype(f4)) * (fy * fx), s=(h, w)).astype(f4)
 def szum(h, w, sy, sx): n = gf(rng.standard_normal((h // 2, w // 2)).astype(f4), (sy / 2, sx / 2), mode='wrap'); n /= n.std(); return np.asarray(Image.fromarray(n).resize((w, h), Image.BILINEAR))
+szum0 = szum
 gl = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 def mie(a, k, t): return a * (1 - t[..., None]) + np.array(k, f4) * t[..., None]
 def zapisz(kat, nazwa, A, C, png):
@@ -51,7 +52,7 @@ def gpu(plik, png):
     odp = gl(1.5, 2.3, g2 + .45 * g1) * np.clip(kra * 1.6, 0, 1); X = mie(X, (.52, .47, .43), .75 * odp); ry = gl(3.0, 3.6, szum(H, W, 1, 16)) * gl(1.3, .8, h) * scia; X = mie(X, (.80, .78, .75), .5 * ry)
     X[~m] = .93; br = np.clip(1 - X.mean(2), 0, 1); C = np.stack([1 - .55 * zag, np.clip(.74 + .06 * g3 + .5 * br, .5, 1), np.ones((H, W), f4) - .5 * np.clip(br * 1.5, 0, 1)], 2); zapisz('Mod787_Gpu', 'mod787_gpu', X, C, png)
 def rat(png):
-    H = W = 1024; u = np.arange(W, dtype=f4)[None] / W * np.ones((H, 1), f4); v = np.arange(H, dtype=f4)[:, None] / H * np.ones((1, W), f4); g1, g2, g3 = szum(H, W, 1.5, 1.5), szum(H, W, 8, 8), szum(H, W, 60, 60)
+    H = W = 2048; szum = lambda h, w, a, b: szum0(h, w, a * 2, b * 2); u = np.arange(W, dtype=f4)[None] / W * np.ones((H, 1), f4); v = np.arange(H, dtype=f4)[:, None] / H * np.ones((1, W), f4); g1, g2, g3 = szum(H, W, 1.5, 1.5), szum(H, W, 8, 8), szum(H, W, 60, 60)
     X = np.ones((H, W, 3), f4) * (.96 + .006 * g1 + .012 * g3)[..., None]; R = .74 + .05 * g3
     lo = u < .26; nat = gl(.205, .243, u + .006 * g2) * lo  # krawedz natarcia: starta do podkladu, mocniej ku koncowi
     X = mie(X, (.62, .61, .60), nat * (.25 + .6 * v)); kro = (gl(2.6, 3.2, g1) * lo * gl(.10, .22, u)); X = mie(X, (.45, .43, .41), .7 * kro); X = mie(X, (.62, .58, .52), .5 * gl(.16, .06, v + .01 * g2) * lo); X = mie(X, (.80, .77, .72), .25 * gl(0, 1.8, szum(H, W, 5, 40)) * lo)
@@ -60,9 +61,26 @@ def rat(png):
     for y in (.052, .118, .30, .36, .40, .45, .60, .645, .693, .785, .82, .935): X = mie(X, (.42, .40, .38), .45 * np.exp(-((v - y) / .0022) ** 2) * tz)
     X = mie(X, (.62, .57, .50), .16 * gl(.3, 1.8, szum(H, W, 60, 9)) * tz * (v < .42)); kl = u > .745; X = mie(X, (.55, .50, .44), .35 * gl(.4, 2, g3 + .4 * g2) * kl + .4 * kl * gl(.02, .0, np.minimum(v, 1 - v)))
     zapisz('Mod787_Rat', 'mod787_rat', X, np.stack([np.ones((H, W), f4), np.clip(R + .5 * (1 - X.mean(2)), .4, 1), np.ones((H, W), f4)], 2), png)
+def ratwn(obraz, png):
+    # druga tekstura RAT, 2048 x 4096: x 0-.7 obraz wnetrza wneki (narzedzia/wneka_rat.py), .71-.99 klapa z gory (x w poprzek, y wzdluz); polozenia zeber (zeb i dwie podluznice) jak w gra/rat.mjs, zeby nity trafily w ich stopki
+    W, H, S = 2048, 4096, 1434; X = np.full((H, W, 3), .8, f4); C = np.ones((H, W, 3), f4); C[..., 1] = .5; C[..., 2] = 0
+    im = np.asarray(Image.open(obraz).convert('RGB').resize((S, H), Image.LANCZOS), f4) / 255; X[:, :S] = im * np.array([.98, 1, .985], f4); C[:, :S, 1] = .78; C[:, :S, 0] = 1  # cien jest juz w obrazie
+    w = W - S; x = -2.4 + ((np.arange(w) + S + .5) / W - .71) / .28 * .6; z = -7.5 - ((np.arange(H) + .5) / H - .005) / .99 * 1.8; x, z = np.meshgrid(x.astype(f4), z.astype(f4))  # polozenie w samolocie
+    Y = np.ones((H, w, 3), f4) * (.74 + .012 * szum(H, w, 90, 40) + .006 * szum(H, w, 3, 3))[..., None] * np.array([1, 1, .975], f4); R = .42 + .04 * szum(H, w, 60, 30); nit = np.zeros((H, w), f4); br = np.zeros((H, w), f4)
+    def rzad(d, l, co, zakres):  # nity: d = odleglosc od linii, l = wzdluz linii
+        q = np.hypot(d, (l / co % 1 - .5) * co); nit[:] = np.maximum(nit, (1 - gl(.0028, .0040, q)) * zakres); br[:] = np.maximum(br, np.exp(-((q - .0046) / .0013) ** 2) * zakres)
+    zeb = (-7.70, -8.02, -8.34, -8.66, -8.98, -9.14); sr = (x < -1.85) & (x > -2.35)
+    for v in zeb:
+        for o in (-.0205, .0205): rzad(z - v - o, x, .028, sr)
+    for v in (-1.93, -2.27):
+        for o in (-.0157, .0157): rzad(x - v - o, z, .030, np.min([np.abs(z - q) for q in zeb], 0) > .03)
+    brzeg = np.minimum(np.minimum(-1.8 - x, x + 2.4), np.minimum(-7.5 - z, z + 9.3)); rzad(brzeg - .019, np.where(np.minimum(-1.8 - x, x + 2.4) < np.minimum(-7.5 - z, z + 9.3), z, x), .030, 1)
+    Y = mie(Y, (.42, .40, .37), .55 * br); Y = mie(Y, (.80, .80, .79), .8 * nit); br2 = gl(.4, 2.2, szum(H, w, 40, 8) + .5 * szum(H, w, 6, 6)); Y = mie(Y, (.47, .43, .37), .15 * br2); Y = mie(Y, (.36, .33, .29), .40 * gl(.05, .0, np.minimum.reduce([np.abs(z - v) for v in zeb]) - .012) * gl(-.5, 1.5, szum(H, w, 12, 12))); Y = mie(Y, (.45, .43, .40), .5 * gl(.006, 0, brzeg)); ry = gl(2.3, 2.9, szum(H, w, 60, .8)) + gl(2.4, 3.0, szum(H, w, .8, 50)); Y = mie(Y, (.52, .50, .47), .45 * np.clip(ry, 0, 1))
+    X[:, S:] = Y; C[:, S:, 1] = np.clip(R + .12 * br2 - .08 * nit, .2, 1); zapisz('Mod787_Rat', 'mod787_ratwn', X, C, png)
 def przel(png):
     # dzwigienki przelacznikow: v = od panelu do czubka; sam cien (srednie zmierzone wzdluz przelacznikow gry) i lekko matowa podstawa, barwa jest w materiale
     H = W = 64; v = np.arange(H, dtype=f4)[:, None] / H * np.ones((1, W), f4); n = szum(H, W, 3, 3); X = np.interp(v, (0, .13, .5, 1), (.93, .98, .985, 1)) + .006 * n
     zapisz('Mod787_Przel', 'mod787_przel', np.stack([X] * 3, 2), np.stack([np.interp(v, (0, .13, .45, .75, .88, 1), (.57, .46, .50, .58, .67, .70)), .97 + .02 * n, np.ones((H, W), f4)], 2), png)
-if __name__ == '__main__' and sys.argv[1] == 'przel': przel(sys.argv[2] if len(sys.argv) > 2 else None)
+if __name__ == '__main__' and sys.argv[1] == 'ratwn': ratwn(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+elif __name__ == '__main__' and sys.argv[1] == 'przel': przel(sys.argv[2] if len(sys.argv) > 2 else None)
 elif __name__ == '__main__': p = sys.argv[2] if len(sys.argv) > 2 else None; przel(p); gpu(sys.argv[1], p); rat(p); print('gotowe')
