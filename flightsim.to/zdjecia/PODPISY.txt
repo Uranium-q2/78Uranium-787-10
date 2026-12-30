@@ -13,7 +13,10 @@ Overhead: more working controls
 Fuel jettison: visible plume, stops at your FUEL TO REMAIN
 
 05_engines.jpg
-New engine textures
+New 8K engine textures
 
 06_wheels-chocks.jpg
 New tyre textures and wheel chocks
+
+07_ram-air-turbine.jpg
+Ram air turbine: own 3D model with door and bay

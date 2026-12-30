@@ -47,8 +47,9 @@ def opona(k):
             a = napis(t, int(round(wm / mm)), int(odst / mm)); a = np.asarray(Image.fromarray((a * 255).astype('u1')).resize((max(1, int(a.shape[1] * mm / mmv)), a.shape[0]), Image.LANCZOS), np.float32) / 255
             q = a.T if st > 0 else a[:, ::-1].T; q = q if z > 0 else q[:, ::-1]; y0 = int(vv * H) - q.shape[0] // 2; x0 = int(round(ub + z * L * c - q.shape[1] / 2)); ys = np.arange(y0, y0 + q.shape[0]) % H
             h[ys, x0:x0 + q.shape[1]] += q * .9; alb[ys, x0:x0 + q.shape[1]] *= (1 + sila * q)[..., None]; szo[ys, x0:x0 + q.shape[1]] -= .1 * q
+        # kolo blizej kadluba jest w grze odbiciem zewnetrznego na tej samej teksturze, wiec napis od strony brzucha zawsze jest odwrotny: ma byc czarny i tylko wypukly
         for i in range(2 if st else 0):
-            wstaw(o['tx'], .38, 46, 8, .125 + i * .5, 1.25); wstaw('TUBELESS', .40, 28, 7, .375 + i * .5, .95); wstaw('RADIAL', .70, 20, 6, .25 + i * .5, .8); wstaw('AIRCRAFT', .70, 20, 6, .0 + i * .5, .8)
+            wstaw(o['tx'], .38, 46, 8, .125 + i * .5, .22); wstaw('TUBELESS', .40, 28, 7, .375 + i * .5, .18); wstaw('RADIAL', .70, 20, 6, .25 + i * .5, .16); wstaw('AIRCRAFT', .70, 20, 6, .0 + i * .5, .16)
         cx, cy = ub + z * L * .80, H * .31; q = np.clip(1.5 - np.hypot((u - cx) * mm, (v - cy) * mmv) / 6, 0, 1); alb = alb * (1 - q[..., None]) + np.array([128, 26, 20], np.float32) * q[..., None]  # czerwony znak wywazenia
     # polowa dla kreconego kola: to samo rozmazane po obwodzie
     RU = o['RU']; lew = slice(0, RU - 8); 
