@@ -400,7 +400,7 @@
   var USL = [['prad', 'Agregat (GPU)', 'Ground power unit', ''], ['kliny', 'Kliny pod koła', 'Wheel chocks', ''], ['rekaw', 'Rękaw', 'Jetway', 'TOGGLE_JETWAY'], ['schody', 'Schody', 'Stairs', 'TOGGLE_RAMPTRUCK'], ['cyst', 'Cysterna', 'Fuel truck', 'REQUEST_FUEL_KEY'], ['jedz', 'Catering', 'Catering', 'REQUEST_CATERING'], ['bag', 'Bagaże', 'Baggage', 'REQUEST_LUGGAGE']];
   function naZiemi() {
     if (!GRA || !GRA.v) return null; var v = GRA.v, z = { ziemia: v('SIM ON GROUND', 'bool') > 0, gs: v('GROUND VELOCITY', 'knots') || 0, ham: v('BRAKE PARKING POSITION', 'bool') > 0, gpu: GRA.druk && GRA.druk() ? GRA.druk().gpu() : 0, kliny: GRA.druk && GRA.druk() && GRA.druk().kliny ? GRA.druk().kliny() : 0, gsx: !!(GRA.druk && GRA.druk() && GRA.druk().gsx && GRA.druk().gsx()), uzyty: [1, 2, 3].some(function (i) { return v('EXTERNAL POWER ON:' + i, 'bool') > 0; }), hol: v('PUSHBACK ATTACHED', 'bool') > 0, stan: v('PUSHBACK STATE', 'number'), d: {} };
-    z.stoi = z.ziemia && z.gs < 0.5; DRZWI.forEach(function (d) { z.d[d[0]] = [v('INTERACTIVE POINT OPEN:' + d[1], 'number') || 0, v('INTERACTIVE POINT GOAL:' + d[1], 'number') || 0]; });
+    /* na klinach pozycja jest zablokowana, ale przy pracujacych silnikach gra dalej nalicza predkosc; samolot stoi */ z.stoi = z.ziemia && (z.gs < 0.5 || !!z.kliny && v('L:MOD787_KL_TRZ', 'number') > 0.5); DRZWI.forEach(function (d) { z.d[d[0]] = [v('INTERACTIVE POINT OPEN:' + d[1], 'number') || 0, v('INTERACTIVE POINT GOAL:' + d[1], 'number') || 0]; });
     z.otw = DRZWI.filter(function (d) { return z.d[d[0]][0] > 0.01 || z.d[d[0]][1] > 0.01; }).map(function (d) { return d[0]; }); return z;
   }
   /* klapy podwozia: sa tylko z paczka mod787-klapy-proba, ktora sama pilnuje blokady (gra/buduj_klapy.mjs) */
@@ -467,7 +467,7 @@
   W.ziemia = function () {
     var z = naZiemi(), n = !z || !z.stoi, w = stan.wezw = stan.wezw || {}; if (!z) return '<div class="brak"><p>' + L('Obsługa naziemna działa tylko w grze.', 'Ground services only work in the sim.') + '</p></div>';
     function wiersz(u) {
-      if (u[0] === 'kliny') return '<div class="usluga"><span>' + L(u[1], u[2]) + '</span><i' + (z.kliny ? ' class="jest"' : '') + '>' + (z.kliny ? L('założone', 'in place') : L('zdjęte', 'removed')) + '</i><button data-usl="kliny"' + (n ? ' disabled' : '') + '>' + (z.kliny ? L('Zdejmij', 'Remove') : L('Załóż', 'Set')) + '</button></div>';
+      if (u[0] === 'kliny') return '<div class="usluga"><span>' + L(u[1], u[2]) + '</span><i' + (z.kliny ? ' class="jest"' : '') + '>' + (z.kliny ? L('założone', 'in place') : L('zdjęte', 'removed')) + '</i><button data-usl="kliny"' + (n && !(z.ziemia && z.kliny) ? ' disabled' : '') + '>' + (z.kliny ? L('Zdejmij', 'Remove') : L('Załóż', 'Set')) + '</button></div>';
       var p = u[0] === 'prad', s = p ? (z.gpu === 2 ? z.uzyty ? L('w użyciu', 'in use') : L('podłączony', 'connected') : z.gpu ? L('podłącza kable', 'connecting') : z.gsx ? L('podłączony z GSX', 'connected by GSX') : L('odłączony', 'not connected')) : w[u[0]] ? L('wezwane ', 'called ') + hm(w[u[0]]) + 'z' : '';
       return '<div class="usluga"><span>' + L(u[1], u[2]) + '</span><i' + (p && (z.gpu === 2 || z.gsx) ? ' class="jest"' : '') + '>' + s + '</i><button data-usl="' + u[0] + '"' + (n || p && z.gsx && !z.gpu ? ' disabled' : '') + '>' + (p ? z.gpu ? L('Odłącz', 'Remove') : L('Podłącz', 'Connect') : L('Wezwij', 'Call')) + '</button></div>';
     }
@@ -715,7 +715,7 @@
     else if (d.akcja === 'stoper') { var s = S.stoper; if (s.od) { s.suma += Date.now() - s.od; s.od = 0; } else s.od = Date.now(); }
     else if (d.zrz) { GRA.druk().zrzutZmien(+d.zrz); }
     else if (d.map) { S.mapa.i = +d.map; S.mapa.pkt = 1; }
-    else if (d.usl) { var gz = naZiemi(), us = USL.filter(function (x) { return x[0] === d.usl; })[0]; if (!gz || !gz.stoi) return rysuj(); if (d.usl === 'prad') { GRA.druk().gpuUstaw(!gz.gpu); return rysuj(); } if (d.usl === 'kliny') { GRA.druk().klinyUstaw(!gz.kliny); return rysuj(); } GRA.klucz(us[3], 1); stan.wezw[d.usl] = teraz() / 1000 % 86400; }
+    else if (d.usl) { var gz = naZiemi(), us = USL.filter(function (x) { return x[0] === d.usl; })[0]; if (!gz || !gz.stoi && !(d.usl === 'kliny' && gz.ziemia && gz.kliny)) return rysuj(); /* zalozone kliny da sie zdjac zawsze na ziemi */ if (d.usl === 'prad') { GRA.druk().gpuUstaw(!gz.gpu); return rysuj(); } if (d.usl === 'kliny') { GRA.druk().klinyUstaw(!gz.kliny); return rysuj(); } GRA.klucz(us[3], 1); stan.wezw[d.usl] = teraz() / 1000 % 86400; }
     else if (d.awkat) S.awk.kat = d.awkat; else if (d.awtyp) S.awk.typ = d.awtyp; else if (d.akcja === 'awnap') { aw().naprawWsz(); }
     else if (d.aw) { if (AW_WKROTCE) return; if (aw().stan(d.aw)) aw().napraw(d.aw); else aw().uzbroj(d.aw, { typ: S.awk.typ, v: S.awk[S.awk.typ] }); }
     else if (d.drz) { var gd = naZiemi(), dr = DRZWI.filter(function (x) { return x[0] === d.drz; })[0]; if (!gd || !gd.stoi) return rysuj(); GRA.ustaw('INTERACTIVE POINT GOAL:' + dr[1], 'number', gd.d[d.drz][1] > 0.01 ? 0 : 1); }

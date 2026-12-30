@@ -19,4 +19,8 @@ with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as Z:
     Z.write(C+'/README.txt','README.txt'); Z.write(K+'/LICENSE','LICENSE.txt')
     for a,b in wsz: Z.write(a,b)
 with zipfile.ZipFile(z) as Z: assert Z.testzip() is None and len(Z.namelist())==len(wsz)+2
+g=f'{C}/78Uranium_787-10_GSX_profile.zip'  # osobno: profil idzie do %APPDATA%\\Virtuali\\Airplanes, nie do Community
+with zipfile.ZipFile(g,'w',zipfile.ZIP_DEFLATED) as Z:
+    Z.write(C+'/README_GSX.txt','README.txt'); Z.write(K+'/LICENSE','LICENSE.txt')
+    for q in ('','10/'): Z.write(K+'/gra/gsx/gsx.cfg',f'asobo_b787/{q}gsx.cfg')
 print(os.path.basename(z),round(os.path.getsize(z)/1e6,1),'MB',len(wsz),'plikow')

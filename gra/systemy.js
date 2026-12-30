@@ -425,7 +425,7 @@
     if (!jest || pr[0] || pr[1] || !(A('SIM ON GROUND', 'bool') > .5)) napT = 0; else if (!napT) napT = zegar; else if (zegar - napT > 60000) podlacz();
   }
   function wylaczniki() { napedy(); WYL.forEach(function (x) {
-    var jest = A(x.zm, 'bool') > .5, wc = nacis(x.n), zep = !!g.AWARIE787 && x.aw.some(function (a) { return g.AWARIE787.ma(a); }), pomp = /HYD/.test(x.n); if (!pomp && nap[x.i] && zegar - (napC[x.i] || 0) >= 1000) zep = true;
+    var jest = A(x.zm, 'bool') > .5, wc = nacis(x.n), zep = !!g.AWARIE787 && x.aw.some(function (a) { return g.AWARIE787.ma(a); }), pomp = /HYD/.test(x.n); if (!pomp && nap[x.i] && zegar - (napC[x.i] || 0) >= 1000) zep = true; if (!pomp) U('ST_GEN_' + x.i, zep ? 1 : 0); /* STATUS MESSAGES: gra/status.js */
     if (x.chce === null) x.chce = zep || jest; if (wc) x.chce = !x.chce; else if (x.zgoda && zegar >= (x.cisza || 0) && !zep && x.cel === x.chce && jest !== x.cel) x.chce = jest;
     var cel = x.chce && !zep; if (cel !== x.cel) { x.cel = cel; x.ile = 0; x.t = 0; } x.zgoda = jest === cel;
     if (x.zgoda) x.ile = 0; else if (zegar >= x.t && x.ile < 4) { x.t = zegar + 1000; x.ust(cel, x); x.ile++; }
