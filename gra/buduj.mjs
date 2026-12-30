@@ -10,7 +10,7 @@ import { chowanie, chowanieFiranek } from './chowanie.mjs';
 import { FIRANKI, EKRAN_KAP, kabinaCzesci, kabinaRuch, kabinaXml, klinyCzesci, klinyXml, swiatlaCfg, swiatlaFx } from './kabina_wnetrze.mjs';
 import { wbudowany } from './buduj_wbudowany.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-const TU = path.dirname(fileURLToPath(import.meta.url)), EFB = path.join(TU, '..', 'efb'), WERSJA = '0.9.71', PAK = 'mod787-efb-tablet', CEL = path.join(TU, 'paczka', PAK);
+const TU = path.dirname(fileURLToPath(import.meta.url)), EFB = path.join(TU, '..', 'efb'), WERSJA = '0.9.72', PAK = 'mod787-efb-tablet', CEL = path.join(TU, 'paczka', PAK);
 const czyt = p => fs.readFileSync(p, 'utf8');
 
 /* CSS: wszystko pod .k787, bez zmiennych (osobne reguly na noc i dzien) */

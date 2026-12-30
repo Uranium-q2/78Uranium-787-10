@@ -20,3 +20,6 @@ New tyre textures and wheel chocks
 
 07_ram-air-turbine.jpg
 Ram air turbine: own 3D model with door and bay
+
+08_attendant-panel.jpg
+Attendant panel at door 1L: cabin lighting scenes and door status

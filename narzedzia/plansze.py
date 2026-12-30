@@ -8,7 +8,8 @@ LISTA = [('01_efb-tablet-home', ['TABLET'], ['Flight plan, weather, fuel,', 'per
          ('04_fuel-jettison', ['FUEL JETTISON'], ['Visible plume, stops at', 'your FUEL TO REMAIN']),
          ('05_engines', ['ENGINES'], ['New 8K textures']),
          ('06_wheels-chocks', ['WHEELS'], ['New tyre textures', 'and wheel chocks']),
-         ('07_ram-air-turbine', ['RAM AIR', 'TURBINE'], ['Own 3D model with door,', 'bay and spinning blades'])]
+         ('07_ram-air-turbine', ['RAM AIR', 'TURBINE'], ['Own 3D model with door,', 'bay and spinning blades']),
+         ('08_attendant-panel', ['ATTENDANT', 'PANEL'], ['Cabin lighting scenes', 'and door status at 1L'])]
 def f(waga, r):
     t = ImageFont.truetype('C:/Windows/Fonts/bahnschrift.ttf', r); t.set_variation_by_axes([waga, 100]); return t
 def szeroka(im, tyt, opis):  # zdjecie na cala szerokosc, napisy w pasie pod nim

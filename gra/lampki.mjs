@@ -63,6 +63,7 @@ export const TESTOWE = [
     /* naprawde odlacza naped (napedy() w systemy.js), wiec tylko przy otwartej oslonie gry. DRIVE swieci po odlaczeniu i zawsze przy stojacym silniku, bo wal napedu sie nie kreci (uzytkownik, 2026-12-30).
        Przycisk jest wcisniety, dopoki naped jest podlaczony, a po odlaczeniu wystaje (uzytkownik, 2026-12-30) */
     if (/^ELECTRICAL_Push_Drive_/.test(wezel)) { const i = ['1_1', '1_2', '2_1', '2_2'].indexOf(wezel.slice(-3)) + 1; Object.assign(w, { wcis: `(L:MOD787_DRV_${i}, number) 0.5 &lt;`, ostrz: `(L:MOD787_DRV_${i}, number) 0.5 &gt; (A:GENERAL ENG COMBUSTION:${i < 3 ? 1 : 2}, bool) ! or`, oslona: `(B:COMMON_${zd}_COVER_COVER) 0.5 &gt;`, klik: `(L:MOD787_KL_DRV_${i}) 1 + ${L}MOD787_KL_DRV_${i}) ${stuk(zd)}` }); }
+    if (/^DEICE_Push_Backup_/.test(wezel)) { const i = /_L$/.test(wezel) ? 1 : 2, s = `(L:MOD787_BWH_${i}, number) 0.5 &gt;`; Object.assign(w, { stan: s, wcis: s, ostrz: '0', klik: `(L:MOD787_KL_BWH_${i}) 1 + ${L}MOD787_KL_BWH_${i}) ${stuk(zd)}` }); } /* stan startowy: szyby() w systemy.js */
     if (wezel === 'HEADING_Push') w.dolMat = 'CIEPLY';
     if (wezel === 'Btn_ovh_passOxy') Object.assign(w, { ostrz: '(L:MOD787_PASOXY, number) 0.5 &gt;', klik: `(L:MOD787_KL_PASOXY) 1 + ${L}MOD787_KL_PASOXY) ${stuk(zd)}` });
     if (wezel === 'SAFETY_Push_Discharge_Cargo') Object.assign(w, { ostrz: '(L:MOD787_LS_DISCH, number) 0.5 &gt;', wlasny: true, klik: `(L:MOD787_KL_DISCH) 1 + ${L}MOD787_KL_DISCH) ${stuk(zd)}` });

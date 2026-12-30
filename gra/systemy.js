@@ -373,7 +373,13 @@
   }
 
   /* --- WINDOW HEAT: stan jest w L:XMLVAR_DeiceWindshield:n (kapitan bok, przod, oficer przod, bok), zdarzenia gry oddaja zawsze 0. Nasz klik przestawia te zmienna, a WH_n pokazuje ja lampce. --- */
-  function szyby() { [1, 2, 3, 4].forEach(function (i) { var v = 'L:XMLVAR_DeiceWindshield:' + i, w = A(v) > 0.5; if (nacis('WH_' + i)) { w = !w; try { g.SimVar.SetSimVarValue(v, 'number', w ? 1 : 0); } catch (e) {} } U('WH_' + i, w ? 1 : 0); }); }
+  /* BACKUP: w grze te dwa przyciski nic nie robia, stan BWH_n trzymamy sami. Po wczytaniu ida za glownym ogrzewaniem przednich szyb (zimny samolot = OFF, start z pasa = ON; uzytkownik, 2026-12-30), do pierwszego klikniecia albo przez minute. */
+  var bwh = [0, 0], bwT = 0, bwStop = false;
+  function szyby() {
+    if (!bwT) bwT = zegar; [1, 2].forEach(function (i) { if (nacis('BWH_' + i)) { bwStop = true; bwh[i - 1] = bwh[i - 1] ? 0 : 1; } });
+    [1, 2, 3, 4].forEach(function (i) { var v = 'L:XMLVAR_DeiceWindshield:' + i, w = A(v) > 0.5; if (nacis('WH_' + i)) { bwStop = true; w = !w; try { g.SimVar.SetSimVarValue(v, 'number', w ? 1 : 0); } catch (e) {} } U('WH_' + i, w ? 1 : 0); if (!bwStop && (i === 2 || i === 3)) bwh[i - 2] = w ? 1 : 0; });
+    if (zegar - bwT > 60000) bwStop = true; U('BWH_1', bwh[0]); U('BWH_2', bwh[1]);
+  }
 
   /* --- STAB CUTOUT L2 i R2: jeden odcina jeden kanal, a statecznik jezdzi dalej z drugiego; oba naraz zatrzymuja go i daja advisory STABILIZER CUTOUT (allairplaneflying.com, Boeing 787 Stabilizer Shutdown).
      Ster wysokosci dziala dalej. Zamkniecie oslony wraca na NORM (uzytkownik, 2026-12-29). Trymer trzyma sama gra (ELEVATOR_TRIM_DISABLED_SET), a uklad sterowania gra/kabina.js. --- */

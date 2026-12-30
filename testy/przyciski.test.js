@@ -17,7 +17,7 @@ const assert = require('assert'), fs = require('fs'), path = require('path');
   assert.strictEqual(TESTOWE.length, 62);
   for (const q of TESTOWE) { assert(q.opis && q.klik, q.wezel); const przed = jeden(q.stan); jeden(q.ostrz); assert.strictEqual(rpn(q.klik).length, 0, q.wezel); { const p = JSON.stringify(V); rpn(q.klik); assert.strictEqual(JSON.stringify(V), p, 'podwojne zgloszenie: ' + q.wezel); } bezEpw('0'); 
     if (/WH_|:MOD787_KL_/.test(q.klik) || !q.wcis) continue; const po = jeden(q.stan); assert.notStrictEqual(!!po, !!przed, q.wezel + ' nie przestawia'); bezEpw(q.klik); assert.strictEqual(!!jeden(q.stan), !!przed, q.wezel + ' nie wraca'); ile++; }
-  assert(ile > 40, 'przestawia sie ' + ile);
+  assert(ile > 38, 'przestawia sie ' + ile); /* BACKUP WINDOW HEAT (2) przestawia systemy.js: szyby.test.js */
   /* generatory: wcisniecie wlacza, drugie wylacza; kazdy klik slychac */
   for (const q of TESTOWE) { V['B:B787_INOP_AVIONICS_' + STUK] = 0; rpn(q.klik); assert.strictEqual(V['B:B787_INOP_AVIONICS_' + STUK], 1, 'cichy: ' + q.wezel); bezEpw('0'); bezEpw(q.klik); }
   /* GEN CTRL i HYD: ON = przycisk, OFF / FAULT = samolot; awaria pokazuje oba naraz i dotyczy tylko swojego panelu */
